@@ -26,6 +26,10 @@ const serviceOptions = [
   'Práctica profesional',
   'Otro',
 ];
+
+// A dónde vuelve el visitante después de enviar (FormSubmit redirige aquí).
+const returnUrl = new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/?enviado=1#contacto`, Astro.site).href;
+const accept = '.pdf,.doc,.docx,.png,.jpg,.jpeg';
 ---
 <section id="contacto" aria-labelledby="contacto-title" class="border-t border-line bg-ink py-20 text-bg sm:py-28">
   <div class="container-x grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
@@ -65,10 +69,18 @@ const serviceOptions = [
       class="grid gap-5 self-start rounded-2xl bg-surface p-6 text-ink sm:p-8"
       action={site.formEndpoint || undefined}
       method="post"
+      enctype="multipart/form-data"
       data-endpoint={site.formEndpoint}
       data-email={isPlaceholder(email) ? '' : email}
+      data-max-mb={site.maxUploadMB}
       novalidate
     >
+      <!-- Opciones de FormSubmit -->
+      <input type="hidden" name="_subject" value="Nuevo mensaje desde tu portafolio" />
+      <input type="hidden" name="_template" value="table" />
+      <input type="hidden" name="_captcha" value="false" />
+      <input type="hidden" name="_next" value={returnUrl} />
+
       <div class="grid gap-5 sm:grid-cols-2">
         <div class="grid gap-1.5">
           <label for="f-nombre" class="text-sm font-medium">Nombre</label>
@@ -78,7 +90,7 @@ const serviceOptions = [
         </div>
         <div class="grid gap-1.5">
           <label for="f-correo" class="text-sm font-medium">Correo</label>
-          <input id="f-correo" name="correo" type="email" required autocomplete="email"
+          <input id="f-correo" name="email" type="email" required autocomplete="email"
             class="field" aria-describedby="f-correo-err" />
           <p id="f-correo-err" class="err" hidden>Escribe un correo válido.</p>
         </div>
@@ -95,12 +107,47 @@ const serviceOptions = [
           aria-describedby="f-mensaje-err"></textarea>
         <p id="f-mensaje-err" class="err" hidden>Cuéntame brevemente tu proyecto.</p>
       </div>
+
+      <!-- Documento adjunto (opcional) -->
+      <div class="grid gap-1.5">
+        <span id="f-archivo-label" class="text-sm font-medium">
+          Adjuntar documento <span class="font-normal text-muted">(opcional)</span>
+        </span>
+        <label
+          for="f-archivo"
+          id="dropzone"
+          class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-line bg-bg px-4 py-6 text-center transition-colors hover:border-accent focus-within:border-accent"
+        >
+          <Icon name="upload" size={24} class="text-accent" />
+          <span class="text-sm"><span class="font-semibold text-accent">Elige un archivo</span> o arrástralo aquí</span>
+          <span id="f-archivo-hint" class="text-xs text-muted">Hoja de vida, requisitos o brief · PDF, Word o imagen · máx. {site.maxUploadMB} MB</span>
+          <input
+            id="f-archivo"
+            name="attachment"
+            type="file"
+            accept={accept}
+            class="sr-only"
+            aria-labelledby="f-archivo-label"
+            aria-describedby="f-archivo-hint f-archivo-err"
+          />
+        </label>
+        <div id="file-chip" class="flex items-center gap-3 rounded-lg border border-line bg-bg px-3 py-2 text-sm" hidden>
+          <Icon name="file" size={18} class="shrink-0 text-accent" />
+          <span id="file-name" class="min-w-0 flex-1 truncate font-medium"></span>
+          <span id="file-size" class="shrink-0 text-muted"></span>
+          <button type="button" id="file-remove" class="grid size-8 shrink-0 place-items-center rounded-md hover:bg-surface" aria-label="Quitar archivo adjunto">
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+        <p id="f-archivo-err" class="err" hidden></p>
+      </div>
+
       <!-- Campo trampa contra bots: los humanos no lo ven. -->
       <div class="hidden" aria-hidden="true">
-        <label>No llenar <input name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+        <label>No llenar <input name="_honey" tabindex="-1" autocomplete="off" /></label>
       </div>
       <div class="flex flex-wrap items-center gap-4">
-        <button type="submit" class="btn btn-accent">Enviar mensaje <Icon name="arrow" size={18} /></button>
+        <button type="submit" id="submit-btn" class="btn btn-accent disabled:opacity-60">Enviar mensaje <Icon name="arrow" size={18} /></button>
         <p id="form-status" role="status" aria-live="polite" class="text-sm text-muted"></p>
       </div>
     </form>
@@ -121,6 +168,7 @@ const serviceOptions = [
   .field:hover { border-color: var(--muted); }
   .field:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
   .field[aria-invalid='true'] { border-color: #c2410c; }
+  #dropzone.is-drag { border-color: var(--accent); background: var(--accent-soft); }
   .err { font-size: 0.85rem; color: #c2410c; }
   :global(.dark) .err { color: #fb923c; }
   :global(.dark) .field[aria-invalid='true'] { border-color: #fb923c; }
@@ -129,50 +177,107 @@ const serviceOptions = [
 <script>
   const form = document.getElementById('contact-form') as HTMLFormElement;
   const status = document.getElementById('form-status')!;
+  const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
   const required = ['f-nombre', 'f-correo', 'f-mensaje'].map((id) => document.getElementById(id) as HTMLInputElement);
 
+  // ── Archivo adjunto ──────────────────────────────────────────────
+  const fileInput = document.getElementById('f-archivo') as HTMLInputElement;
+  const dropzone = document.getElementById('dropzone')!;
+  const chip = document.getElementById('file-chip')!;
+  const fileErr = document.getElementById('f-archivo-err')!;
+  const maxBytes = Number(form.dataset.maxMb || 5) * 1024 * 1024;
+  const allowed = /\.(pdf|docx?|png|jpe?g)$/i;
+
+  const formatSize = (b: number) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
+
+  const fileError = (): string => {
+    const f = fileInput.files?.[0];
+    if (!f) return '';
+    if (!allowed.test(f.name)) return 'Formato no permitido. Usa PDF, Word, PNG o JPG.';
+    if (f.size > maxBytes) return `El archivo pesa ${formatSize(f.size)}; el máximo es ${form.dataset.maxMb} MB.`;
+    return '';
+  };
+
+  const renderFile = () => {
+    const f = fileInput.files?.[0];
+    chip.hidden = !f;
+    dropzone.hidden = !!f;
+    if (f) {
+      document.getElementById('file-name')!.textContent = f.name;
+      document.getElementById('file-size')!.textContent = formatSize(f.size);
+    }
+    const msg = fileError();
+    fileErr.textContent = msg;
+    fileErr.hidden = !msg;
+    fileInput.setAttribute('aria-invalid', String(!!msg));
+  };
+
+  fileInput.addEventListener('change', renderFile);
+  document.getElementById('file-remove')!.addEventListener('click', () => {
+    fileInput.value = '';
+    renderFile();
+    fileInput.focus();
+  });
+  ['dragenter', 'dragover'].forEach((ev) =>
+    dropzone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      dropzone.classList.add('is-drag');
+    }),
+  );
+  ['dragleave', 'drop'].forEach((ev) => dropzone.addEventListener(ev, () => dropzone.classList.remove('is-drag')));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const files = (e as DragEvent).dataTransfer?.files;
+    if (files?.length) {
+      const dt = new DataTransfer();
+      dt.items.add(files[0]);
+      fileInput.files = dt.files;
+      renderFile();
+    }
+  });
+
+  // ── Validación y envío ───────────────────────────────────────────
   const validate = () => {
-    let firstInvalid: HTMLInputElement | null = null;
+    let firstInvalid: HTMLElement | null = null;
     required.forEach((el) => {
       const ok = el.checkValidity() && el.value.trim() !== '';
       el.setAttribute('aria-invalid', String(!ok));
       document.getElementById(`${el.id}-err`)!.hidden = ok;
       if (!ok && !firstInvalid) firstInvalid = el;
     });
-    (firstInvalid as HTMLInputElement | null)?.focus();
+    renderFile();
+    if (fileError() && !firstInvalid) firstInvalid = fileInput;
+    (firstInvalid as HTMLElement | null)?.focus();
     return !firstInvalid;
   };
 
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!validate()) {
       status.textContent = 'Revisa los campos marcados.';
       return;
     }
     const data = new FormData(form);
-    if (data.get('_gotcha')) return;
+    if (data.get('_honey')) return;
 
     const endpoint = form.dataset.endpoint;
     const email = form.dataset.email;
 
     if (endpoint) {
+      // Envío nativo (multipart) para que el archivo viaje con el mensaje.
+      submitBtn.disabled = true;
       status.textContent = 'Enviando…';
-      try {
-        const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-        if (!res.ok) throw new Error();
-        form.reset();
-        status.textContent = '¡Gracias! Tu mensaje fue enviado. Te responderé pronto.';
-      } catch {
-        status.textContent = 'No se pudo enviar. Intenta de nuevo o escríbeme por correo.';
-      }
+      form.submit();
       return;
     }
 
     if (email) {
       const subject = `Proyecto: ${data.get('tipo')} · ${data.get('nombre')}`;
-      const body = `${data.get('mensaje')}\n\n${data.get('nombre')} · ${data.get('correo')}`;
+      const body = `${data.get('mensaje')}\n\n${data.get('nombre')} · ${data.get('email')}`;
       window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      status.textContent = 'Abriendo tu aplicación de correo…';
+      status.textContent = fileInput.files?.length
+        ? 'Abriendo tu correo… recuerda adjuntar el archivo manualmente.'
+        : 'Abriendo tu aplicación de correo…';
       return;
     }
 
@@ -187,4 +292,12 @@ const serviceOptions = [
       }
     }),
   );
+
+  // Mensaje de confirmación al volver de FormSubmit
+  const params = new URLSearchParams(location.search);
+  if (params.get('enviado') === '1') {
+    status.textContent = '¡Gracias! Tu mensaje fue enviado. Te responderé pronto.';
+    status.classList.add('font-semibold');
+    history.replaceState(null, '', location.pathname + '#contacto');
+  }
 </script>

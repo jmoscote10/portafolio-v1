@@ -29,8 +29,14 @@ export const site = {
   },
 
   /**
-   * Endpoint del formulario (ej. https://formspree.io/f/xxxxxx).
-   * Si se deja vacío, el formulario abre el cliente de correo con el mensaje.
+   * Servicio que recibe el formulario y lo reenvía por correo, con archivo adjunto.
+   * FormSubmit (https://formsubmit.co) es gratis y no requiere cuenta: el primer envío
+   * dispara un correo de activación que hay que confirmar una sola vez.
+   * Tras activarlo, FormSubmit da un alias aleatorio que puede reemplazar el correo en esta URL.
+   * Si se deja vacío, el formulario abre el cliente de correo del visitante (sin adjuntos).
    */
-  formEndpoint: '',
+  formEndpoint: 'https://formsubmit.co/jmoscotefernandez@gmail.com',
+
+  /** Tamaño máximo del archivo adjunto, en MB. */
+  maxUploadMB: 5,
 };

@@ -1,0 +1,33 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import { process } from '../data/content';
+---
+<section id="proceso" aria-labelledby="proceso-title" class="border-t border-line bg-surface py-20 sm:py-28">
+  <div class="container-x">
+    <SectionHeading
+      id="proceso-title"
+      num="04"
+      eyebrow="Proceso de trabajo"
+      title="Cómo pasamos de la idea al despliegue"
+      intro="Un ciclo corto y transparente: siempre sabes qué se está haciendo, qué se entrega y cómo se verifica."
+    />
+
+    <ol class="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+      {process.map((step, i) => (
+        <li class="flex flex-col bg-bg p-6 sm:p-7">
+          <span class="font-mono text-3xl font-medium text-accent" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <h3 class="mt-4 text-lg font-semibold">
+            <span class="sr-only">Paso {i + 1}: </span>{step.title}
+          </h3>
+          <p class="mb-5 mt-2 text-muted">{step.text}</p>
+          <p class="mt-auto border-t border-dashed border-line pt-4 font-mono text-xs text-muted">
+            <span class="block text-ink">Entregable</span>
+            <span class="mt-1 block">{step.artifact}</span>
+          </p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

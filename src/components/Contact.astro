@@ -1,0 +1,190 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { fmt, isPlaceholder } from '../lib/format';
+
+const { email, linkedin, github, whatsapp } = site.contact;
+const channels = [
+  { label: 'Correo', value: email, href: `mailto:${email}`, icon: 'mail' as const },
+  { label: 'LinkedIn', value: linkedin, href: linkedin, icon: 'linkedin' as const },
+  { label: 'GitHub', value: github, href: github, icon: 'github' as const },
+  { label: 'WhatsApp', value: whatsapp, href: `https://wa.me/${whatsapp}`, icon: 'chat' as const },
+  { label: 'Ubicación', value: `${site.city}, ${site.country}`, href: '', icon: 'pin' as const },
+  // En producción se ocultan los canales aún sin completar; en desarrollo se ven resaltados.
+].filter((c) => import.meta.env.DEV || !isPlaceholder(c.value));
+const display = (v: string) =>
+  /^57\d{10}$/.test(v)
+    ? `+57 ${v.slice(2, 5)} ${v.slice(5, 8)} ${v.slice(8)}`
+    : v.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+const serviceOptions = [
+  'Página o sitio web',
+  'Software a la medida',
+  'Base de datos',
+  'Despliegue en la nube',
+  'Inteligencia de negocios / datos',
+  'Práctica profesional',
+  'Otro',
+];
+---
+<section id="contacto" aria-labelledby="contacto-title" class="border-t border-line bg-ink py-20 text-bg sm:py-28">
+  <div class="container-x grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
+    <div>
+      <p class="font-mono text-xs uppercase tracking-[0.18em] opacity-70">
+        <span>06</span> / Contacto
+      </p>
+      <h2 id="contacto-title" class="mt-3 text-3xl font-semibold sm:text-5xl">¿Tienes una idea? Hablemos.</h2>
+      <p class="mt-5 max-w-md text-lg opacity-80">
+        Cuéntame qué necesitas y en qué plazo. Te respondo con preguntas concretas y una propuesta de alcance. También
+        estoy abierto a ofertas de práctica profesional.
+      </p>
+
+      <ul class="mt-10 grid gap-1">
+        {channels.map((c) => (
+          <li class="flex items-center gap-4 border-b border-bg/15 py-3">
+            <Icon name={c.icon} size={20} class="shrink-0 opacity-70" />
+            <span class="w-24 shrink-0 text-sm opacity-70">{c.label}</span>
+            {isPlaceholder(c.value) || !c.href ? (
+              <span class="min-w-0 break-words" set:html={fmt(c.value)} />
+            ) : (
+              <a
+                href={c.href}
+                class="min-w-0 break-words font-medium underline decoration-bg/30 underline-offset-4 hover:decoration-bg"
+                {...(c.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              >
+                {display(c.value)}
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <form
+      id="contact-form"
+      class="grid gap-5 self-start rounded-2xl bg-surface p-6 text-ink sm:p-8"
+      action={site.formEndpoint || undefined}
+      method="post"
+      data-endpoint={site.formEndpoint}
+      data-email={isPlaceholder(email) ? '' : email}
+      novalidate
+    >
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div class="grid gap-1.5">
+          <label for="f-nombre" class="text-sm font-medium">Nombre</label>
+          <input id="f-nombre" name="nombre" type="text" required autocomplete="name"
+            class="field" aria-describedby="f-nombre-err" />
+          <p id="f-nombre-err" class="err" hidden>Escribe tu nombre.</p>
+        </div>
+        <div class="grid gap-1.5">
+          <label for="f-correo" class="text-sm font-medium">Correo</label>
+          <input id="f-correo" name="correo" type="email" required autocomplete="email"
+            class="field" aria-describedby="f-correo-err" />
+          <p id="f-correo-err" class="err" hidden>Escribe un correo válido.</p>
+        </div>
+      </div>
+      <div class="grid gap-1.5">
+        <label for="f-tipo" class="text-sm font-medium">¿Qué necesitas?</label>
+        <select id="f-tipo" name="tipo" class="field">
+          {serviceOptions.map((o) => <option>{o}</option>)}
+        </select>
+      </div>
+      <div class="grid gap-1.5">
+        <label for="f-mensaje" class="text-sm font-medium">Mensaje</label>
+        <textarea id="f-mensaje" name="mensaje" rows="5" required class="field resize-y"
+          aria-describedby="f-mensaje-err"></textarea>
+        <p id="f-mensaje-err" class="err" hidden>Cuéntame brevemente tu proyecto.</p>
+      </div>
+      <!-- Campo trampa contra bots: los humanos no lo ven. -->
+      <div class="hidden" aria-hidden="true">
+        <label>No llenar <input name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="submit" class="btn btn-accent">Enviar mensaje <Icon name="arrow" size={18} /></button>
+        <p id="form-status" role="status" aria-live="polite" class="text-sm text-muted"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: 0.6rem;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+  }
+  .field:hover { border-color: var(--muted); }
+  .field:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .field[aria-invalid='true'] { border-color: #c2410c; }
+  .err { font-size: 0.85rem; color: #c2410c; }
+  :global(.dark) .err { color: #fb923c; }
+  :global(.dark) .field[aria-invalid='true'] { border-color: #fb923c; }
+</style>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement;
+  const status = document.getElementById('form-status')!;
+  const required = ['f-nombre', 'f-correo', 'f-mensaje'].map((id) => document.getElementById(id) as HTMLInputElement);
+
+  const validate = () => {
+    let firstInvalid: HTMLInputElement | null = null;
+    required.forEach((el) => {
+      const ok = el.checkValidity() && el.value.trim() !== '';
+      el.setAttribute('aria-invalid', String(!ok));
+      document.getElementById(`${el.id}-err`)!.hidden = ok;
+      if (!ok && !firstInvalid) firstInvalid = el;
+    });
+    (firstInvalid as HTMLInputElement | null)?.focus();
+    return !firstInvalid;
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate()) {
+      status.textContent = 'Revisa los campos marcados.';
+      return;
+    }
+    const data = new FormData(form);
+    if (data.get('_gotcha')) return;
+
+    const endpoint = form.dataset.endpoint;
+    const email = form.dataset.email;
+
+    if (endpoint) {
+      status.textContent = 'Enviando…';
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error();
+        form.reset();
+        status.textContent = '¡Gracias! Tu mensaje fue enviado. Te responderé pronto.';
+      } catch {
+        status.textContent = 'No se pudo enviar. Intenta de nuevo o escríbeme por correo.';
+      }
+      return;
+    }
+
+    if (email) {
+      const subject = `Proyecto: ${data.get('tipo')} · ${data.get('nombre')}`;
+      const body = `${data.get('mensaje')}\n\n${data.get('nombre')} · ${data.get('correo')}`;
+      window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      status.textContent = 'Abriendo tu aplicación de correo…';
+      return;
+    }
+
+    status.textContent = 'Formulario en configuración: falta definir el correo o el endpoint en src/data/site.ts.';
+  });
+
+  required.forEach((el) =>
+    el.addEventListener('input', () => {
+      if (el.getAttribute('aria-invalid') === 'true' && el.checkValidity() && el.value.trim()) {
+        el.setAttribute('aria-invalid', 'false');
+        document.getElementById(`${el.id}-err`)!.hidden = true;
+      }
+    }),
+  );
+</script>

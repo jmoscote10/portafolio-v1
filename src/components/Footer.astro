@@ -1,0 +1,13 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="border-t border-line py-8 text-sm text-muted">
+  <div class="container-x flex flex-wrap items-center justify-between gap-4">
+    <p>© {year} {site.name} · Ingeniería de Sistemas, {site.university}</p>
+    <p class="flex flex-wrap gap-4">
+      <span>Hecho con Astro y Tailwind CSS</span>
+      <a href="#inicio" class="font-medium text-ink underline-offset-4 hover:underline">Volver arriba ↑</a>
+    </p>
+  </div>
+</footer>

@@ -1,0 +1,19 @@
+---
+interface Props {
+  id: string;
+  num: string;
+  eyebrow: string;
+  title: string;
+  intro?: string;
+}
+const { id, num, eyebrow, title, intro } = Astro.props;
+---
+<div class="mb-10 grid gap-4 md:mb-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end md:gap-12">
+  <div>
+    <p class="font-mono text-xs uppercase tracking-[0.18em] text-muted">
+      <span class="text-accent">{num}</span> / {eyebrow}
+    </p>
+    <h2 id={id} class="mt-3 text-3xl font-semibold sm:text-4xl">{title}</h2>
+  </div>
+  {intro && <p class="max-w-xl text-muted md:justify-self-end md:text-lg">{intro}</p>}
+</div>

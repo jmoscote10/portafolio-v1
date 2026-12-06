@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+/* Modo oscuro controlado por la clase .dark en <html> (ver Base.astro). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Tokens de color ──────────────────────────────────────────────────────
+   Contrastes verificados para WCAG 2.1 AA (texto normal ≥ 4.5:1). */
+:root {
+  --bg: #f6f6f3;
+  --surface: #ffffff;
+  --ink: #15171b;
+  --muted: #545a65;
+  --line: #e2e2dc;
+  --accent: #0d6b88;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3f0f4;
+  --edit-bg: #fff3c4;
+  --edit-ink: #6b4a00;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0c0e11;
+  --surface: #14171c;
+  --ink: #eceef1;
+  --muted: #9ba2ae;
+  --line: #252a31;
+  --accent: #5ec4e2;
+  --accent-ink: #06171d;
+  --accent-soft: #10252d;
+  --edit-bg: #3a2f0b;
+  --edit-ink: #ffd96a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .container-x {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .container-x { padding-inline: 1.5rem; }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border-radius: 0.6rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border: 1px solid transparent;
+    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    cursor: pointer;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--ink); color: var(--bg); }
+  .btn-accent { background: var(--accent); color: var(--accent-ink); }
+  .btn-ghost { border-color: var(--line); background: var(--surface); color: var(--ink); }
+  .btn-ghost:hover { border-color: var(--muted); }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    background: var(--accent-soft);
+    color: var(--ink);
+    border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+
+  /* Marcador visible para contenido pendiente de editar. */
+  mark.edit {
+    background: var(--edit-bg);
+    color: var(--edit-ink);
+    border-radius: 4px;
+    padding: 0 0.3em;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Cuadrícula técnica de fondo. */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, var(--line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 80% 70% at 70% 30%, #000 30%, transparent 75%);
+  }
+}
+
+/* Animación de verificación de requisitos en el hero. */
+@keyframes check-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.req-row { animation: check-in 0.5s ease both; }
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, #16a34a 50%, transparent); }
+  50% { box-shadow: 0 0 0 6px transparent; }
+}
+.pulse-dot { animation: pulse-dot 2.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

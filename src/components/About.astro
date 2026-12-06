@@ -1,0 +1,76 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { competencies } from '../data/content';
+import { fmt } from '../lib/format';
+
+const facts = [
+  ['Formación', `Ingeniería de Sistemas, ${site.university} · ${site.semester}`],
+  ['Promedio académico', site.gpa],
+  ['Complementaria', 'Cisco Networking Academy: redes, hardware e IoT'],
+  ['Ubicación', `${site.city}, ${site.country}`],
+  ['Idiomas', site.languages],
+  ['Trabajo en equipo', 'Proyectos individuales y en equipos de 2 a 5 personas'],
+];
+---
+<section id="sobre-mi" aria-labelledby="sobre-mi-title" class="border-t border-line py-20 sm:py-28">
+  <div class="container-x">
+    <SectionHeading
+      id="sobre-mi-title"
+      num="01"
+      eyebrow="Sobre mí"
+      title="Ingeniero de sistemas en formación, con enfoque en calidad."
+    />
+
+    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+      <div class="space-y-5 text-lg text-muted">
+        <p>
+          Estudio {site.semester.toLowerCase()} de Ingeniería de Sistemas en la {site.university} y me preparo para
+          iniciar mi práctica profesional. Tengo experiencia académica en desarrollo web y móvil, análisis de datos,
+          Internet de las Cosas y redes, y he construido aplicaciones con React, Node.js/Express, MySQL, Python/Flask y
+          Flutter, además de tableros en Power BI.
+        </p>
+        <p>
+          Me caracterizo por el aprendizaje autónomo, el trabajo en equipo y la resolución de problemas. Trabajo con
+          método: requisitos claros, diseño antes de código, pruebas y documentación. Uso herramientas de
+          inteligencia artificial para acelerar el prototipado, las pruebas y la documentación, y reviso, pruebo y
+          entiendo cada resultado antes de entregarlo.
+        </p>
+
+        <dl class="mt-8 grid gap-px overflow-hidden rounded-xl border border-line bg-line text-base sm:grid-cols-2">
+          {facts.map(([k, v]) => (
+            <div class="bg-surface p-4">
+              <dt class="font-mono text-xs uppercase tracking-wider text-muted">{k}</dt>
+              <dd class="mt-1 font-medium text-ink" set:html={fmt(v)} />
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div>
+        <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-muted">Competencias</h3>
+        <ul class="mt-4 divide-y divide-line border-y border-line">
+          {competencies.map((c) => (
+            <li class="flex gap-4 py-4">
+              <Icon name="check" size={20} class="mt-0.5 shrink-0 text-accent" />
+              <div>
+                <p class="font-semibold">{c.title}</p>
+                <p class="mt-0.5 text-muted">{c.text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div class="mt-6 flex gap-4 rounded-xl bg-accent-soft p-5">
+          <Icon name="sparkle" size={22} class="mt-0.5 shrink-0 text-accent" />
+          <p class="text-sm leading-relaxed">
+            <strong class="font-semibold">IA como herramienta, no como atajo.</strong>
+            La uso para entregar antes; la responsabilidad sobre el diseño, la calidad y la seguridad del código sigue
+            siendo mía.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

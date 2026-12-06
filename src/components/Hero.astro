@@ -1,0 +1,74 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { fmt } from '../lib/format';
+
+// Atributos de calidad de ISO/IEC 25010 traducidos a lo que el cliente recibe.
+const requirements = [
+  { id: 'RF-01', attr: 'Adecuación funcional', text: 'Hace lo que tu negocio necesita' },
+  { id: 'RNF-02', attr: 'Usabilidad', text: 'Accesible (WCAG 2.1 AA) y responsive' },
+  { id: 'RNF-03', attr: 'Eficiencia', text: 'Carga rápida en cualquier conexión' },
+  { id: 'RNF-04', attr: 'Seguridad', text: 'HTTPS y buenas prácticas' },
+  { id: 'RNF-05', attr: 'Mantenibilidad', text: 'Código modular y documentado' },
+];
+---
+<section id="inicio" aria-labelledby="hero-title" class="relative isolate overflow-hidden">
+  <div class="bg-grid pointer-events-none absolute inset-0 -z-10 opacity-70" aria-hidden="true"></div>
+
+  <div class="container-x grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16 lg:py-28">
+    <div>
+      <p class="inline-flex items-start gap-2.5 rounded-2xl border border-line bg-surface px-3.5 py-2 text-sm text-muted">
+        <span class="pulse-dot mt-1.5 size-2 shrink-0 rounded-full bg-green-600" aria-hidden="true"></span>
+        <span>{site.semester} · <Fragment set:html={fmt(site.availability)} /></span>
+      </p>
+
+      <h1 id="hero-title" class="mt-6 text-4xl font-semibold leading-[1.05] sm:text-5xl lg:text-6xl">
+        Páginas web y software a la medida, <span class="text-accent">hechos con método de ingeniería.</span>
+      </h1>
+
+      <p class="mt-6 max-w-xl text-lg text-muted">
+        Soy {site.name}, estudiante de Ingeniería de Sistemas en la {site.university}, en {site.city}. Convierto una idea o un
+        proceso manual en una solución digital clara, documentada y lista para crecer, apoyándome en IA para avanzar
+        más rápido sin descuidar la calidad.
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#contacto" class="btn btn-accent">
+          Cuéntame tu proyecto <Icon name="arrow" size={18} />
+        </a>
+        <a href="#proyectos" class="btn btn-ghost">Ver proyectos</a>
+      </div>
+    </div>
+
+    <!-- Ficha de requisitos: resume la propuesta de valor en lenguaje de ingeniería -->
+    <figure class="rounded-2xl border border-line bg-surface shadow-[0_1px_0_var(--line),0_24px_48px_-24px_rgb(0_0_0/0.18)]">
+      <div class="flex items-center justify-between border-b border-line px-5 py-3">
+        <div class="flex gap-1.5" aria-hidden="true">
+          <span class="size-2.5 rounded-full bg-line"></span>
+          <span class="size-2.5 rounded-full bg-line"></span>
+          <span class="size-2.5 rounded-full bg-line"></span>
+        </div>
+        <span class="font-mono text-xs text-muted">requisitos-de-tu-proyecto.md</span>
+      </div>
+      <ul class="divide-y divide-line px-5" aria-label="Lo que incluye cada entrega">
+        {requirements.map((r, i) => (
+          <li class="req-row flex items-start gap-3 py-3.5" style={`animation-delay:${200 + i * 140}ms`}>
+            <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-accent text-accent-ink" aria-hidden="true">
+              <Icon name="check" size={13} />
+            </span>
+            <div class="min-w-0">
+              <p class="font-mono text-[11px] uppercase tracking-wider text-muted">
+                {r.id} · {r.attr}
+              </p>
+              <p class="mt-0.5 font-medium">{r.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3 font-mono text-xs text-muted">
+        <span>Atributos de calidad · ISO/IEC 25010</span>
+        <span class="text-accent">5/5 verificados</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>

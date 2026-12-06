@@ -1,0 +1,42 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import ProjectCard from './ProjectCard.astro';
+import { projects, moreProjects } from '../data/content';
+---
+<section id="proyectos" aria-labelledby="proyectos-title" class="border-t border-line py-20 sm:py-28">
+  <div class="container-x">
+    <SectionHeading
+      id="proyectos-title"
+      num="03"
+      eyebrow="Proyectos"
+      title="Problemas reales, soluciones medibles"
+      intro="Proyectos académicos en web, móvil, datos, IoT e ingeniería de software, con el problema, la solución, las tecnologías y el resultado."
+    />
+
+    <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {projects.map((project, index) => (
+        <li><ProjectCard project={project} index={index} /></li>
+      ))}
+    </ul>
+
+    {moreProjects.length > 0 && (
+      <div class="mt-12">
+        <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-muted">Otros proyectos</h3>
+        <ul class="mt-4 divide-y divide-line border-y border-line">
+          {moreProjects.map((p, i) => (
+            <li class="grid gap-2 py-5 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] md:items-baseline md:gap-8">
+              <p class="font-semibold">
+                <span class="mr-2 font-mono text-xs text-accent">P-{String(projects.length + i + 1).padStart(2, '0')}</span>
+                {p.title}
+              </p>
+              <p class="text-muted">{p.text}</p>
+              <p class="flex flex-wrap gap-1.5">
+                {p.stack.map((t) => <span class="chip">{t}</span>)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </div>
+</section>

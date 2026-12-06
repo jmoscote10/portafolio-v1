@@ -1,0 +1,130 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+const links = [
+  ['#sobre-mi', 'Sobre mí'],
+  ['#servicios', 'Servicios'],
+  ['#proyectos', 'Proyectos'],
+  ['#proceso', 'Proceso'],
+  ['#tecnologias', 'Tecnologías'],
+  ['#contacto', 'Contacto'],
+];
+---
+<header class="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
+  <div class="container-x flex h-16 items-center justify-between gap-4">
+    <a href="#inicio" class="flex items-center gap-2.5 font-semibold" aria-label={`${site.name}, ir al inicio`}>
+      <span class="grid size-8 place-items-center rounded-md bg-ink font-mono text-xs font-bold text-bg" aria-hidden="true">
+        {site.initials}
+      </span>
+      <span>{site.name}</span>
+    </a>
+
+    <nav aria-label="Principal" class="hidden lg:block">
+      <ul class="flex gap-1">
+        {links.map(([href, label]) => (
+          <li>
+            <a
+              href={href}
+              data-nav
+              class="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-ink aria-[current=true]:bg-surface aria-[current=true]:text-ink"
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <button
+        id="theme-toggle"
+        type="button"
+        class="grid size-10 place-items-center rounded-md border border-line bg-surface text-ink transition-colors hover:border-muted"
+        aria-label="Activar modo oscuro"
+        aria-pressed="false"
+      >
+        <Icon name="moon" size={18} class="dark:hidden" />
+        <Icon name="sun" size={18} class="hidden dark:block" />
+      </button>
+      <a href="#contacto" class="btn btn-primary hidden sm:inline-flex">Hablemos</a>
+      <button
+        id="menu-btn"
+        type="button"
+        class="group grid size-10 place-items-center rounded-md border border-line bg-surface lg:hidden"
+        aria-expanded="false"
+        aria-controls="menu-movil"
+        aria-label="Abrir menú"
+      >
+        <Icon name="menu" size={20} class="group-aria-expanded:hidden" />
+        <Icon name="close" size={20} class="hidden group-aria-expanded:block" />
+      </button>
+    </div>
+  </div>
+
+  <nav id="menu-movil" aria-label="Menú móvil" class="border-t border-line bg-bg lg:hidden" hidden>
+    <ul class="container-x grid gap-1 py-3">
+      {links.map(([href, label]) => (
+        <li>
+          <a href={href} class="block rounded-md px-3 py-3 text-base hover:bg-surface">{label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const root = document.documentElement;
+
+  // Tema claro / oscuro
+  const themeBtn = document.getElementById('theme-toggle')!;
+  const syncTheme = () => {
+    const dark = root.classList.contains('dark');
+    themeBtn.setAttribute('aria-pressed', String(dark));
+    themeBtn.setAttribute('aria-label', dark ? 'Activar modo claro' : 'Activar modo oscuro');
+  };
+  syncTheme();
+  themeBtn.addEventListener('click', () => {
+    const dark = !root.classList.contains('dark');
+    root.classList.toggle('dark', dark);
+    try {
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    } catch {}
+    syncTheme();
+  });
+
+  // Menú móvil
+  const menuBtn = document.getElementById('menu-btn')!;
+  const menu = document.getElementById('menu-movil')!;
+  const setOpen = (open: boolean) => {
+    menu.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+  };
+  menuBtn.addEventListener('click', () => setOpen(menu.hidden));
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+      menuBtn.focus();
+    }
+  });
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && setOpen(false));
+
+  // Resalta la sección visible en la navegación
+  const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const hash = `#${entry.target.id}`;
+        navLinks.forEach((a) => {
+          if (a.getAttribute('href') === hash) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      });
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  document.querySelectorAll('main section[id]').forEach((s) => observer.observe(s));
+</script>

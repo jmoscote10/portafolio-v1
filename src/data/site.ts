@@ -23,7 +23,7 @@ export const site = {
   contact: {
     email: 'jmoscotefernandez@gmail.com',
     linkedin: '[EDITAR: URL de LinkedIn]',
-    github: '[EDITAR: URL de GitHub]',
+    github: 'https://github.com/jmoscote10',
     // Formato internacional sin signos (57 = Colombia)
     whatsapp: '573003824415',
   },
